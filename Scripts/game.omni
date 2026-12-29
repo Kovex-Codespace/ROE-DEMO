@@ -1,0 +1,139 @@
+// roe-demo: knock all 6 pins down
+// 3D pins and player, 2D HUD sprite and text, Omni Script everywhere.
+// The script sits on the Player object, so on hit means Player contact.
+
+import "bonus.omni"
+
+show speed = 5
+fixed pin_total = 6
+accent = #3a7bd5
+items = list of "sword", "shield"
+stats = values of health = 100, power = 10
+health = 100
+score = 0
+state = "playing"
+pins = nothing
+starts = nothing
+star_shown = false
+won = false
+
+kind Enemy:
+    health = 10
+
+kind Boss is Enemy:
+    health = 100
+
+do label(count):
+    return "Score {count} / 6"
+
+do celebrate():
+    make BonusStar visible
+    play animation "spin" on BonusStar
+    log "bonus star shown"
+
+on start:
+    pins = group "pins"
+    starts = nothing
+    for each pin in pins:
+        add position of pin to starts
+    door = find "Door"
+    if door is nothing:
+        log "no door in this scene"
+    else:
+        log "door found"
+    for each child in children:
+        make child visible
+    first = item 1 in items
+    add "potion" to items
+    log "first item is {first}, health is {stats.health}"
+    checks = 0
+    repeat 3 times:
+        add 1 to checks
+        if checks is 2:
+            skip this time
+        log "check {checks}"
+    repeat:
+        stop repeating
+    wait 1 second
+    make BonusStar invisible
+    log "roe-demo ready, accent {accent}"
+
+on update:
+    if key W is down:
+        push Player forward by speed * time passed
+    if key S is down:
+        push Player forward by 0 - speed * time passed
+    if key A is down:
+        turn Player by 90 * time passed degrees
+    if key D is down:
+        turn Player by 0 - 90 * time passed degrees
+    if key Space is pressed:
+        log "jump pressed"
+    if key Space is released:
+        log "jump released"
+    if key R is pressed:
+        move Player to x -5, y 0.75, z 0
+        log "player reset"
+
+    count = 0
+    index = 0
+    for each pin in pins:
+        add 1 to index
+        start = item index in starts
+        now = position of pin
+        dx = now.x - start.x
+        dz = now.z - start.z
+        if dx * dx + dz * dz is 1 or more:
+            add 1 to count
+        else:
+            if start.y - now.y is 0.75 or more:
+                add 1 to count
+
+    if count is not score:
+        score = count
+        Game.score = count
+        rest = remainder of count divided by 3
+        if rest is 0 and count is above 0:
+            log "every third pin, score {count}"
+        gap = distance from Player to Pin1
+        log "score {count}, distance to Pin1 is {gap}"
+
+    when state is:
+        "playing":
+            ScoreText.text = label(count)
+        "won":
+            ScoreText.text = "WIN"
+        else:
+            ScoreText.text = "roe-demo"
+
+    if count is 3 or more and not star_shown:
+        star_shown = true
+        celebrate()
+
+    if count is pin_total or more and not won:
+        won = true
+        state = "won"
+        ScoreText.text = "WIN"
+        create trophy at Player
+        send "won" with count
+        log "WIN with health {health}"
+
+on hit other:
+    log "hit"
+    play sound "hit.wav"
+    send "hurt" with 10
+
+on leave other:
+    log "left"
+
+on hurt(amount):
+    take amount from health
+    if health is 0 or less:
+        log "health is empty"
+    else if health is below 50:
+        log "health {health}"
+    else:
+        log "health {health}"
+
+on won(count):
+    log "won event, pins {count}"

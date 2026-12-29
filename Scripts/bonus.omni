@@ -1,0 +1,4 @@
+// Imported by game.omni.
+// Today import is recorded by the transpiler, not merged yet,
+// so game.omni does not call anything from this file.
+bonus_points = 100
