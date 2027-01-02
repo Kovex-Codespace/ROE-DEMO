@@ -7,10 +7,9 @@ Real Omni Engine の公式デモプロジェクト。3Dと2DとOmni Scriptを全
 
 ## 遊び方
 
-- W / S: 前へ / 後ろへ
-- A / D: 回る
-- Space: 押した・離したを記録する
-- R: 最初の場所に戻る
+- WASD: 移動（エンジンのPlay入力。スクリプトはスコア・星・ドア・音・イベント担当）
+- Space: ジャンプ（押した・離したはスクリプトにも記録される）
+- R: 最初からやり直す（Webプレイヤー。エディタでは止めて再生し直す）
 - ピンにぶつかって倒す。3本倒すと星が出る。6本でWIN
 
 ## 最初に1回だけ
@@ -33,12 +32,26 @@ roe check Scenes/Main.rsc --project .
 roe run Scenes/Main.rsc --project .
 ```
 
-ビルド先ごとの正直な状態（2026-12-29時点）:
+Web書き出し（遊べる形。物理・スクリプト・入力が動く）:
 
-- Linux: 確認済み
-- Windows / Mac: 組み立て証明の仕組みはあるが、このデモでの実行は未確認
-- Android / Web: 骨組み。完成した配布物や画面表示はまだ
-- iPhone / iPad: Xcodeプロジェクト生成のみ。署名は作った人の仕事
+```
+roe build --target web --project .
+```
+
+生成されたフォルダの説明どおりに組み立てると、サーバー配信も、
+`node pack-single.mjs` で単一の `game.html` 1枚にもできます。
+Webの音は無音です。
+
+ビルド先ごとの正直な状態（2027-01-02時点）:
+
+- Linux / Windows / Mac: 配布形（実行可能一式＋tar.gz/zip）まで生成できる。
+  署名は無しで、Windowsの警告やMacのGatekeeperは出る。
+  このデモの実Windows/Mac画面は未確認
+- Web: 遊べる書き出しと単一HTML化の仕組みあり。
+  このデモを実ブラウザで遊んだ確認はまだ
+- Android: 試験導入できるデバッグAPKの経路まで。画面は未配線で、
+  導入できる殻であって遊べるゲームではない
+- iPhone / iPad: 生成のみ。署名はXcodeで開発者のApple IDが要る
 
 ## 使っている機能
 
@@ -53,8 +66,8 @@ Omni Script (`Scripts/game.omni`) で使っている物:
 `else`、`when` / `else`、言葉の条件（is / is not / is above / or more /
 or less / and / not）、`for each`、`repeat`、`repeat 3 times`、
 `stop repeating`、`skip this time`、`add ... to`、`take ... from`、
-`remainder of ... divided by`、`position of`、`move ... to x, y, z`、
-`turn ... by degrees`、`push ... forward by`、`distance from ... to`、
+`remainder of ... divided by`、`position of`、`move Door to x, y, z`、
+`turn Door by degrees`、`push Door forward by`、`distance from ... to`、
 `find`、`group`、`children`、`make ... visible / invisible`、
 `play animation ... on`、`play sound`、`create ... at`、`log` と文字列の
 埋め込み、`Game.score`（場面全体の共有）、`ScoreText.text =`、
@@ -63,8 +76,13 @@ or less / and / not）、`for each`、`repeat`、`repeat 3 times`、
 
 ## 正直な限界
 
-- スクリプトの変換と、生成されたC++の組み立ては確認済み。
-  実画面で遊んで星やWINが出るところ、実スピーカーの音は未確認。
+- スクリプトの変換、生成されたC++の組み立て、Play経路で
+  Dキー移動→ピン6本→星→WINまで通る事は確認済み（2027-01-02）。
+  実画面・実ブラウザで遊んで星やWINが出るところ、実スピーカーの音は未確認。
+- 移動はエンジンのPlay入力が担当する。スクリプトでもプレイヤーを
+  押すと二重駆動になって斜めに壁へ突っ込むので、スクリプトは
+  スコア・星・ドア・音・イベントだけを担当する形にした。
+- Rキーはスクリプトに届かない。再開はWebプレイヤー側の仕事。
 - `wait` は今は記録だけで、実際に止まらない。
 - `import` は記録されるだけで、まだ中身は合流しない。
   だから `bonus.omni` の値は使っていない。
